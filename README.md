@@ -6,7 +6,7 @@ Trabajo práctico de **Sistemas Digitales**, Facultad de Ingeniería de la UBA (
 
 📄 **[Informe completo (PDF)](docs/TP_sistemas.pdf)**
 
-![Circuito funcionando](img/circuito_s0.png)
+![Circuito funcionando](img/CIRC FINAL.png)
 
 ---
 
@@ -79,7 +79,7 @@ El botón de reset va a las entradas `CLR` de los dos flip-flops y lleva el sist
 
 | S0 | S1 | S2 | S3 |
 |---|---|---|---|
-| ![](img/circuito_s0.png) | ![](img/circuito_s1.png) | ![](img/circuito_s2.png) | ![](img/circuito_s3.png) |
+| ![](img/CIRC FINAL.png) | ![](img/estado1.png) | ![](img/estado2.png) | ![](img/estado3.png) |
 
 También se verificó la cuenta descendente y que el contador mantiene su estado con `E = 0` (las capturas están en el informe).
 
