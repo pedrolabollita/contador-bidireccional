@@ -1,0 +1,576 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{float}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+
+
+
+\begin{document}
+\begin{titlepage}
+    \centering
+
+    % LOGO (opcional)
+    \includegraphics[width=6cm]{logo_fiuba.jpg}\par\vspace{1cm}
+
+    {\scshape\LARGE Universidad de Buenos Aires \par}
+    {\scshape\Large Facultad de Ingeniería (FIUBA)\par}
+    \vspace{1cm}
+
+    
+    {\huge\bfseries Diseño e Implementación de un Sistema Digital Secuencial con accionamiento Directo\par}
+    \vspace{1.5cm}
+
+    % Datos del autor
+    {\Large\textbf{Alumno:}} {\Large Pedro Labollita}\par
+    {\Large\textbf{Padrón:}} {\Large 112436}\par
+    \vspace{0.8cm}
+
+    % Datos del curso
+    {\Large\textbf{Materia:}} {\Large Sistemas Digitales}\par
+    {\Large\textbf{Año:}} {\Large 2025}\par
+    \vspace{2cm}
+
+    \vfill
+\end{titlepage}
+
+
+
+
+
+\section{Introduction}
+El objetivo del proyecto es el la implementación de un circuito secuencial sincrónico que responde a pulsos de control produciendo señales de salida específicas según la configuración interna del sistema.
+Mediante este se podran aplicar los conocimientos adquiridos durante la cursada.
+
+
+\subsection{Descripcion del circuito}
+
+El circuito a implementar sera un \textbf{contador bidireccional}. Sera un contador reversible de 2 bits (4 estados) con visualizacion en un display de 7 segmentos.
+Los biestables a utilizar son dos JK.
+
+\section{Especificaciones}
+\subsection{Requerimientos}
+\begin{itemize}
+    \item tener una entrada de accionamiento denominada X, que representa un pulso o comando externo
+    \item poseer una salida denominada Y, cuya activación depende del estado actual y de la entrada de accionamiento
+    \item debe comportarse como una máquina de estados, con al menos 4 estados potenciales
+    \item la salida/s debe ser visual y fácilmente identificable
+    \item la entrada/s debe poder ser fácilmente accionable por el operador
+\end{itemize}
+\subsection{Elementos}
+Entradas:
+\begin{itemize}
+    \item x1/D: control de direccion (0=decremento ; 1=incremento)
+    \item x2/E: habilitacion de conteo (pulso para avanzar/cambiar de estado)
+    \item RESET: resetea al estado inicial (activo en ALTO)
+    \item CLK: señal de reloj
+\end{itemize}
+Salidas:
+\begin{itemize}
+    \item y1, y0: salidas de estado (2 bits)
+    \item A, B, C, D, E, F, G: salidas para el display de 7 segmentos
+    \item LEDS: indicadores de estado
+\end{itemize}
+Compuertas logicas:
+\begin{itemize}
+    \item 5 AND
+    \item 4 NOR
+    \item 1 NAND
+\end{itemize}
+Biestables:
+\begin{itemize}
+    \item 2 JK
+\end{itemize}
+    
+
+
+
+\section{Diseño Teorico}
+\subsection{Estados}
+\begin{table}[H]
+\centering
+\caption{Tabla de estados}
+\vspace{0.1cm}
+\begin{tabular}{|c|c|}
+    \hline
+    Estado & $Q_1 Q_0$ \\
+    \hline\hline
+    S_0& 00 \\
+    S_1& 01 \\
+    S_2& 10 \\
+    S_3& 11 \\ 
+    \hline
+\end{tabular}
+\end{table}
+\subsection{Transiciones de estado}
+
+
+\subsection*{Entradas de Control}
+\begin{itemize}
+    \item $\mathbf{Q_n}$: Estado Actual (Q1Q0)
+    \item $\mathbf{RST}$: Reset Síncrono (1 = Reset, Prioridad Máxima)
+    \item $\mathbf{E}$: Habilitación (\texttt{X2}), (1 = Contar, 0 = Mantener)
+    \item $\mathbf{D}$: Dirección (\texttt{X1}), (1 = Incremento, 0 = Decremento)
+\end{itemize}
+
+
+\begin{table}[h]
+    \centering
+    \caption{Tabla de Transición y Excitación para el Contador Bidireccional Módulo 4 (FF JK)}
+    \label{tab:state_table_corrected}
+    \begin{tabular}{|c|ccc|c|cccc|}
+        \hline
+        \multicolumn{1}{|c|}{\textbf{Estado Actual}} & \multicolumn{3}{c|}{\textbf{Entradas de Control}} & \textbf{Estado Siguiente} & \multicolumn{4}{c|}{\textbf{Entradas de FF}} \\
+        \cline{2-4} \cline{6-9}
+        $\mathbf{Q1_n Q0_n}$ & $\mathbf{RST}$ & $\mathbf{E}$ & $\mathbf{D}$ & $\mathbf{Q1_{n+1} Q0_{n+1}}$ & $\mathbf{J1}$ & $\mathbf{K1}$ & $\mathbf{J0}$ & $\mathbf{K0}$ \\
+        \hline
+        \hline
+        \multicolumn{1}{|c|}{$\text{x}\text{x}$} & $\mathbf{1}$ & $\text{x}$ & $\text{x}$ & $\mathbf{00}$ & $\text{x}$ & $\mathbf{1}$ & $\text{x}$ & $\mathbf{1}$ \\ % RST (Prioridad)
+        \hline
+        \multirow{\textbf{00 (S0)}} & 0 & $\mathbf{0}$ & $\text{x}$ & 00 & $\mathbf{0}$ & $\mathbf{\text{x}}$ & $\mathbf{0}$ & $\mathbf{\text{x}}$ \\ % Hold (CORREGIDO)
+        & 0 & $\mathbf{1}$ & $\mathbf{0}$ & 11 & $\mathbf{1}$ & $\text{x}$ & $\mathbf{1}$ & $\text{x}$ \\ % Dec
+        & 0 & $\mathbf{1}$ & $\mathbf{1}$ & 01 & 0 & $\text{x}$ & $\mathbf{1}$ & $\text{x}$ \\ % Inc
+        \hline
+        \multirow{\textbf{01 (S1)}} & 0 & $\mathbf{0}$ & $\text{x}$ & 01 & $\mathbf{0}$ & $\mathbf{\text{x}}$ & $\mathbf{\text{x}}$ & $\mathbf{0}$ \\ % Hold (CORREGIDO)
+        & 0 & $\mathbf{1}$ & $\mathbf{0}$ & 00 & 0 & $\text{x}$ & $\text{x}$ & $\mathbf{1}$ \\ % Dec
+        & 0 & $\mathbf{1}$ & $\mathbf{1}$ & 10 & $\mathbf{1}$ & $\text{x}$ & $\text{x}$ & $\mathbf{1}$ \\ % Inc
+        \hline
+        \multirow{\textbf{10 (S2)}} & 0 & $\mathbf{0}$ & $\text{x}$ & 10 & $\mathbf{\text{x}}$ & $\mathbf{0}$ & $\mathbf{0}$ & $\mathbf{\text{x}}$ \\ % Hold
+        & 0 & $\mathbf{1}$ & $\mathbf{0}$ & 01 & $\text{x}$ & $\mathbf{1}$ & 1 & $\text{x}$  \\ % Dec
+        & 0 & $\mathbf{1}$ & $\mathbf{1}$ & 11 & $\text{x}$ & 0 & $\mathbf{1}$ & $\text{x}$ \\ % Inc
+        \hline
+        \multirow{\textbf{11 (S3)}} & 0 & $\mathbf{0}$ & $\text{x}$ & 11 & $\mathbf{\text{x}}$ & $\mathbf{0}$ & $\mathbf{\text{x}}$ & $\mathbf{0}$ \\ % Hold
+        & 0 & $\mathbf{1}$ & $\mathbf{0}$ & 10 & $\text{x}$ & 0 & $\text{x}$ & $\mathbf{1}$ \\ % Dec
+        & 0 & $\mathbf{1}$ & $\mathbf{1}$ & 00 & $\text{x}$ & $\mathbf{1}$ & $\text{x}$ & $\mathbf{1}$ \\ % Inc
+        \hline
+    \end{tabular}
+\end{table}
+\vspace{10cm}
+\subsection{Mapas de Karnaugh}
+
+\subsubsection{Mapa de Karnaugh para J_0}
+\begin{table}[h]
+    \centering
+    \caption{Mapa de Karnaugh para $J_0(E, D, Q_0, Q_1)$}
+    \label{fig:kmap_4var_base}
+    \begin{tabular}{|c||c|c|c|c|}
+        \hline
+        \textbf{ED} $\setminus$ \textbf{$Q_0 Q_1$} & \texttt{00} & \texttt{01} & \texttt{11} & \texttt{10} \\
+        \hline
+        \hline
+        \texttt{00} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{01} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{11} & \textcolor{Red}{1} & \textcolor{Red}{X} & \textcolor{Red}{X} & \textcolor{Red}{1} \\
+        \hline
+        \texttt{10} & \textcolor{Red}{1} & \textcolor{Red}{X} & \textcolor{Red}{X} & \textcolor{Red}{1} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Agrupamos los ocho elementos donde E=1, en rojo
+\end{itemize}
+
+$$ J_0(E, D, Q_0, Q_1) = E $$
+
+\subsubsection{Mapa de Karnaugh para $K_0$}
+\begin{table}[h]
+    \centering
+    \caption{Mapa de Karnaugh para $K_0(E, D, Q_0, Q_1)$}
+    \label{fig:kmap_4var_base}
+    \begin{tabular}{|c||c|c|c|c|}
+        \hline
+        \textbf{ED} $\setminus$ \textbf{$Q_0 Q_1$} & \texttt{00} & \texttt{01} & \texttt{11} & \texttt{10} \\
+        \hline
+        \hline
+        \texttt{00} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{01} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{11} & \textcolor{Red}{X} & \textcolor{Red}{1} & \textcolor{Red}{1} & \textcolor{Red}{X} \\
+        \hline
+        \texttt{10} & \textcolor{Red}{X} & \textcolor{Red}{1} & \textcolor{Red}{1} & \textcolor{Red}{X} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Agrupamos los ocho elementos donde E=1, en rojo
+    
+\end{itemize}
+
+$$ K_0(E, D, Q_0, Q_1) = E $$
+
+\subsubsection{Mapa de Karnaugh para J_1}
+
+\begin{table}[h]
+    \centering
+    \caption{Mapa de Karnaugh para $J_1(E, D, Q_0, Q_1)$}
+    \label{fig:kmap_4var_base}
+    \begin{tabular}{|c||c|c|c|c|}
+        \hline
+        \textbf{ED} $\setminus$ \textbf{$Q_0 Q_1$} & \texttt{00} & \texttt{01} & \texttt{11} & \texttt{10} \\
+        \hline
+        \hline
+        \texttt{00} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{01} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{11} & 0 & \textcolor{Red}{1} & \textcolor{Red}{X} & X \\
+        \hline
+        \texttt{10} & \textcolor{Green}{1} & 0 & X & \textcolor{Green}{X} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Agrupamos dos grupos, uno en rojo y uno en verde
+  
+\end{itemize}
+
+$$ J_1(E, D, Q_0, Q_1) = Q_0 * E * D + \overline{Q_0} * E * \overline{D} $$
+Pero esta ecuacion se puede simplificar, quitando el E como un factor comun, y luego observando que lo que queda dentro del parentesis es un XNOR de $Q_0$ y D. En donde si ambas son 0 o 1, aquel termino da 1.
+$$J_1(E, D, Q_0, Q_1) = E * (Q_0 * D + \overline{Q_0} * \overline{D})$$
+$$J_1(E, D, Q_0, Q_1) = E * (Q_0 \odot D)$$
+
+\subsubsection{Mapa de Karnaugh para K_1}
+
+\begin{table}[h]
+    \centering
+    \caption{Mapa de Karnaugh para $K_1(E, D, Q_0, Q_1)$}
+    \label{fig:kmap_4var_base}
+    \begin{tabular}{|c||c|c|c|c|}
+        \hline
+        \textbf{ED} $\setminus$ \textbf{$Q_0 Q_1$} & \texttt{00} & \texttt{01} & \texttt{11} & \texttt{10} \\
+        \hline
+        \hline
+        \texttt{00} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{01} & 0 & 0 & 0 & 0 \\
+        \hline
+        \texttt{11} & X & \textcolor{Red}{X} & \textcolor{Red}{1} & 0 \\
+        \hline
+        \texttt{10} & \textcolor{Green}{X} & X & 0 & \textcolor{Green}{1} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Agrupamos dos grupos, uno en rojo y uno en verde
+  
+\end{itemize}
+
+$$ K_1(E, D, Q_0, Q_1) = Q_0 * E * D + \overline{Q_0} * E * \overline{D} $$
+Pero esta ecuacion se puede simplificar, quitando el E como un factor comun, y luego observando que lo que queda dentro del parentesis es un XNOR de $Q_0$ y D. En donde si ambas son 0 o 1, aquel termino da 1.
+$$K_1(E, D, Q_0, Q_1) = E * (Q_0 * D + \overline{Q_0} * \overline{D})$$
+$$K_1(E, D, Q_0, Q_1) = E * (Q_0 \odot D)$$
+
+\subsubsection{Analisis Mapas de Karnaugh de entradas de excitacion}
+De el previo analisis, podemos observar que las entradas de J y K en cada biestable son iguales. Para el del LSB (con salida $Q_0$), ambas entradas son E.
+Mientras que para el biestable del MSB (con salida $Q_1$) ambas entradas son un AND de E y de la salida de un XNOR entre D y $Q_0$.
+
+\subsection{Display de 7 segmentos}
+Una de las salidas del sistema será un display de 7 segmentos para mostrar el estado actual del contador de forma visual. Para poder configurarlo, debemos realizar los Mapas de Karnaugh de cada uno de los segmentos del display, teniendo en cuenta que solo importara el resultado para nuestros 4 estados. Es decir que solo buscaremos que el display muestre los numeros 0, 1, 2 y 3.
+
+
+
+\begin{table}[h]
+    \centering
+    \caption{Tabla de Verdad para Decodificador 2-a-7 Segmentos (Muestra dígitos 0 al 3)}
+    \label{tab:verdad_7seg}
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
+        \hline
+        \textbf{Decimal} & \textbf{Q1} & \textbf{Q0} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} \\
+        \hline
+        \hline
+        0 & 0 & 0 & 1 & 1 & 1 & 1 & 1 & 1 & 0 \\
+        \hline
+        1 & 0 & 1 & 0 & 1 & 1 & 0 & 0 & 0 & 0 \\
+        \hline
+        2 & 1 & 0 & 1 & 1 & 0 & 1 & 1 & 0 & 1 \\
+        \hline
+        3 & 1 & 1 & 1 & 1 & 1 & 1 & 0 & 0 & 1 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Segmento a}
+\begin{table}[h]
+    \centering
+    \caption{Mapa de Karnaugh para la Función $a(Q_0, Q_1)$}
+    \label{fig:kmap_2var_base}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \textbf{$Q_1$} $\setminus$ \textbf{$Q_0$} & \texttt{0} & \texttt{1} \\
+        \hline
+        \hline
+        \texttt{0} & \textcolor{Red}{1} & 0 \\
+        \hline
+        \texttt{1} & \textcolor{Orange}{1} & \textcolor{Yellow}{1} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Agrupamos dos grupos, el rojo con el naranja, y el naranja con el amarillo
+\end{itemize}
+$$a(Q_0,Q_1)=\overline{Q_0}+Q_1$$
+
+\subsubsection{Segmento b}
+\begin{table}[h]
+    \centering
+    \caption{Mapa de Karnaugh para la Función $b(Q_0, Q_1)$}
+    \label{fig:kmap_2var_base}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \textbf{$Q_1$} $\setminus$ \textbf{$Q_0$} & \texttt{0} & \texttt{1} \\
+        \hline
+        \hline
+        \texttt{0} & \textcolor{Red}{1} & \textcolor{Red}{1} \\
+        \hline
+        \texttt{1} & \textcolor{Red}{1} & \textcolor{Red}{1} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Un grupo, con rojo
+\end{itemize}
+
+$$b(Q_0,Q_1)=1$$
+
+\subsubsection{Segmento c}
+\begin{table}[h]
+    \centering
+    \caption{Mapa de Karnaugh para la Función $c(Q_0, Q_1)$}
+    \label{fig:kmap_2var_base}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \textbf{$Q_1$} $\setminus$ \textbf{$Q_0$} & \texttt{0} & \texttt{1} \\
+        \hline
+        \hline
+        \texttt{0} & \textcolor{Red}{1} & \textcolor{Orange}{1} \\
+        \hline
+        \texttt{1} & 0 & \textcolor{Yellow}{1} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Agrupamos dos grupos, el rojo con el naranja, y el naranja con el amarillo
+\end{itemize}
+
+$$c(Q_0,Q_1)=Q_0+\overline{Q_1}$$
+
+\subsubsection{Segmento d}
+\begin{table}[H]
+    \centering
+    \caption{Mapa de Karnaugh para la Función $d(Q_0, Q_1)$}
+    \label{fig:kmap_2var_base}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \textbf{$Q_1$} $\setminus$ \textbf{$Q_0$} & \texttt{0} & \texttt{1} \\
+        \hline
+        \hline
+        \texttt{0} & \textcolor{Red}{1} & 0 \\
+        \hline
+        \texttt{1} & \textcolor{Orange}{1} & \textcolor{Yellow}{1} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Agrupamos dos grupos, el rojo con el naranja, y el naranja con el amarillo
+\end{itemize}
+
+$$a(Q_0,Q_1)=\overline{Q_0}+Q_1$$
+
+\subsubsection{Segmento e}
+\begin{table}[H]
+    \centering
+    \caption{Mapa de Karnaugh para la Función $e(Q_0, Q_1)$}
+    \label{fig:kmap_2var_base}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \textbf{$Q_1$} $\setminus$ \textbf{$Q_0$} & \texttt{0} & \texttt{1} \\
+        \hline
+        \hline
+        \texttt{0} & \textcolor{Red}{1} & 0 \\
+        \hline
+        \texttt{1} & \textcolor{Red}{1} & 0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Un grupo, en rojo
+\end{itemize}
+
+$$a(Q_0,Q_1)=\overline{Q_0}$$
+
+\subsubsection{Segmento f}
+\begin{table}[H]
+    \centering
+    \caption{Mapa de Karnaugh para la Función $f(Q_0, Q_1)$}
+    \label{fig:kmap_2var_base}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \textbf{$Q_1$} $\setminus$ \textbf{$Q_0$} & \texttt{0} & \texttt{1} \\
+        \hline
+        \hline
+        \texttt{0} & \textcolor{Red}{1} & 0 \\
+        \hline
+        \texttt{1} & 0 & 0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Un grupo, en rojo
+\end{itemize}
+
+$$a(Q_0,Q_1)=\overline{Q_0}*\overline{Q_1}$$
+
+\subsubsection{Segmento g}
+\begin{table}[H]
+    \centering
+    \caption{Mapa de Karnaugh para la Función $g(Q_0, Q_1)$}
+    \label{fig:kmap_2var_base}
+    \begin{tabular}{|c||c|c|}
+        \hline
+        \textbf{$Q_1$} $\setminus$ \textbf{$Q_0$} & \texttt{0} & \texttt{1} \\
+        \hline
+        \hline
+        \texttt{0} & 0 & 0 \\
+        \hline
+        \texttt{1} & \textcolor{Red}{1} & \textcolor{Red}{1} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Agrupación:} Un grupo, en rojo
+\end{itemize}
+
+$$a(Q_0,Q_1)=Q_1$$
+
+\subsection{Diagrama de Estados}
+A continuación, se presenta el Diagrama de Fases o Diagrama de Estados que define el comportamiento secuencial del contador síncrono. Este diagrama ilustra las transiciones entre los cuatro estados del sistema ($\mathbf{S0}$ a $\mathbf{S3}$), que representan los números binarios $\mathbf{00}$ a $\mathbf{11}$.Las flechas indican el flujo de la cuenta y están etiquetadas con las condiciones de las entradas de control ($\mathbf{E}$ y $\mathbf{D}$) que deben cumplirse en el flanco de reloj para que ocurra la transición.
+Para que los estados cambien en el sentido de las agujas del reloj, las entradas de control deben estar en: \begin{itemize}
+    \item E=1
+    \item D=1
+\end{itemize}
+Mientras que si quieremos que vayan en el sentido opuesto:\begin{itemize}
+    \item E=0
+    \item D=0
+\end{itemize}
+\begin{table}[h]
+    \centering
+    \caption{Tabla de estados}
+\begin{tabular}{|c|c|c|}
+     \hline
+     estado & $Q_1$ & $Q_0$\\
+     \hline\hline
+     $S_0$ & 0 & 0 \\
+     \hline
+     $S_1$ & 0 & 1 \\
+     \hline
+     $S_2$ & 1 & 0\\
+     \hline
+     $S_3$ & 1 & 1\\
+     \hline
+ \end{tabular}
+\end{table}
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.4]{estados.jpg}
+    \caption{Diagrama de estados}
+\end{figure}
+
+
+\vspace{1cm}
+\subsection{Leds}
+El otro tipo de salida que tenemos es la de luces LED. Sirve, de igual manera que el display, para mostrar en que estado se encuentra el sistema. Para poder configurar cada LED, simplemente debemos configurar para que se activen en cada estado.
+Recordemos los 4 estados:
+\begin{center}
+\begin{tabular}{|c|c|c|}
+     \hline
+     estado & $Q_1$ & $Q_0$\\
+     \hline\hline
+     $S_0$ & 0 & 0 \\
+     \hline
+     $S_1$ & 0 & 1 \\
+     \hline
+     $S_2$ & 1 & 0\\
+     \hline
+     $S_3$ & 1 & 1\\
+     \hline
+ \end{tabular}
+\end{center}
+Observando la tabla, podemos escribir las ecuaciones de cada LED.
+$$S_0(Q_0,Q_1)=\overline{Q_1}*\overline{Q_0}$$
+$$S_1(Q_0,Q_1)=\overline{Q_1}*Q_0$$
+$$S_2(Q_0,Q_1)=Q_1*\overline{Q_0}$$
+$$S_3(Q_0,Q_1)=Q_1*Q_0$$
+\subsection{Reset}
+Un requisito a cumplir para el proyecto es el de tener un boton de reset. Su presencia asegura que el circuito pueda ser llevado manualmente al estado inicial definido por el proyecto en cualquier momento. Para lograr esto, conectamos un boton a las entradas de CLR de cada biestable. Estos se activan cuando estan en HIGH, y lo que hacen es llevar la salida de cada biestable a 0. De esta manera logramos llevar al sistema al estado inicial $S_0$.
+\vspace{10cm}
+
+\section{Circuito}
+Finalmente, se presenta el circuito conectado, con capturas de su correcto funcionamiento
+
+\begin{figure}[h]
+
+    \includegraphics[scale=0.6]{CIRC FINAL.png}
+    \caption{Circuito en estado $S_0$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{estado1.png}
+    \caption{Circuito en estado $S_1$}
+\end{figure}
+
+\begin{figure}[H]
+    \includegraphics[scale=0.6]{estado2.png}
+    \caption{Imagen 4: Circuito en estado $S_2$}
+\end{figure}
+
+\begin{figure}[H]
+    \includegraphics[scale=0.6]{estado3.png}
+    \caption{Imagen 5: Circuito en estado $S_3$}
+\end{figure}
+
+\begin{figure}[H]
+    \includegraphics[scale=0.6]{enable_0.png}
+    \caption{Imagen 5: Circuito con $X_2$ (Enable) en 0}
+\end{figure}
+
+\begin{figure}[H]
+    \includegraphics[scale=0.6]{estado2_descendente.png}
+    \caption{Imagen 5: Circuito en estado $S_2$, de forma descendente}
+\end{figure}
+
+\begin{figure}[H]
+    \includegraphics[scale=0.6]{estado1_descendente.png}
+    \caption{Imagen 5: Circuito en estado $S_1$, de forma descendente}
+\end{figure}
+
+\vspace{1cm}
+\section{Conclusiones}
+A lo largo del desarrollo del proyecto se logró implementar correctamente un contador bidireccional utilizando dos biestables JK, comprobando el funcionamiento teórico mediante simulaciones y pruebas prácticas. El diseño permitió observar cómo la configuración de los FF y la lógica combinacional asociada determinan el sentido del conteo y la estabilidad de los estados. Además, la incorporación de funciones adicionales, como el botón de reset, aportó mayor control y robustez al sistema, facilitando su puesta en marcha y verificación. En conjunto, el trabajo permitió afianzar conceptos fundamentales de sistemas digitales como la sincronización, el manejo de estados y el diseño secuencial.
+\end{document}
